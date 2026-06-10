@@ -1,0 +1,29 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background-color: #f28d3d;
+  color: #1c192a;
+}
+
+/* Soft brand glow behind centered quiz content */
+.bg-radial-glow {
+  background:
+    radial-gradient(1100px 520px at 50% -10%, rgba(242, 141, 61, 0.14), transparent 60%),
+    radial-gradient(900px 500px at 85% 110%, rgba(43, 105, 216, 0.12), transparent 55%);
+}
+
+/* Calendly inline embed sizing */
+.calendly-inline-widget {
+  width: 100%;
+}
