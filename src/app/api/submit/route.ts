@@ -116,7 +116,7 @@ export async function POST(request: Request) {
     const leadEmail = buildLeadEmail(payload, result, emailOpts);
     await Promise.allSettled([
       sendEmail({ to: notifyEmail, replyTo: lead.email, ...internal }),
-      sendEmail({ to: lead.email, ...leadEmail }),
+      sendEmail({ to: lead.email, replyTo: site.email, ...leadEmail }),
     ]);
   });
 
