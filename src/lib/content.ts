@@ -1,11 +1,24 @@
-import type { Callout, CalloutKey, QuizQuestion, TierCopy } from "./types";
+import type {
+  PriorityInsight,
+  QuizQuestion,
+  StatusCopy,
+  SystemCopy,
+  SystemKey,
+  SystemStatus,
+  TierCopy,
+} from "./types";
 
 /**
  * Every piece of quiz copy lives in this file: questions, answers, scores,
- * tier copy, opportunity callouts, industry lines, and page copy.
+ * tier copy, the 8 systems, industry lines, and page copy.
  * Edit copy here, never inside components.
  *
- * Writing rule: no em dashes anywhere. Use commas, colons, or periods.
+ * The quiz follows the TCS 8 Systems Map (TCS Sales Strategy/TCS 8 Systems Map.md):
+ * one scored question per system, plus context questions for industry,
+ * stated priority, revenue (routing) and timeline.
+ *
+ * Writing rules: no em dashes anywhere. Use commas, colons, or periods.
+ * Keep results copy short. The visuals carry the detail.
  */
 
 export const site = {
@@ -15,199 +28,276 @@ export const site = {
   email: "andres@mycreativestrategist.com",
   calendlyUrl:
     process.env.NEXT_PUBLIC_CALENDLY_URL || "https://calendly.com/andres-hdw/30min",
+  /** Optional free resource for the starter route (guide, ebook, course). Hidden when empty. */
+  starterUrl: process.env.NEXT_PUBLIC_STARTER_URL || "",
 };
 
 export const welcome = {
-  headline: "How ready is your business for AI?",
+  eyebrow: "Free audit, written for your industry",
+  hostName: "Andres Diaz",
+  hostRole: "Fractional CMO and AI Specialist",
+  headline: "Which part of your business is costing you the most?",
+  /** Underlined in orange inside the headline. */
+  headlineAccent: "costing you the most",
   subhead:
-    "Answer 7 quick questions and get your personalized AI Readiness Score, plus the specific opportunities hiding in your business. Takes about 90 seconds.",
+    "Every business runs on 8 systems. Answer 16 quick questions to see which ones run on their own, which ones still run on you, and where AI can help.",
+  systemsCaption: "The 8 systems we will check",
   cta: "Start My Audit",
-  reassurance: "Free. No tech knowledge needed.",
+  reassurance: "Free. About 3 minutes. No tech knowledge needed.",
 };
 
-export const questions: QuizQuestion[] = [
-  {
-    id: "q1",
-    prompt: "What type of business do you run?",
-    scored: false,
-    options: [
-      { label: "Health & wellness clinic" },
-      { label: "Dental practice" },
-      { label: "Med spa" },
-      { label: "Home services" },
-      { label: "Restaurant or food business" },
-      { label: "Professional services (legal, accounting, consulting)" },
-      { label: "Something else" },
-    ],
-  },
-  {
-    id: "q2",
-    prompt: "How is your business currently using AI?",
-    scored: true,
-    options: [
-      { label: "Not at all", points: 0 },
-      { label: "I have dabbled with ChatGPT here and there", points: 1 },
-      { label: "We use a few tools, but nothing is connected", points: 2 },
-      { label: "AI is built into how we operate every day", points: 3 },
-    ],
-  },
-  {
-    id: "q3",
-    prompt: "What happens when a lead calls or messages you after hours?",
-    scored: true,
-    options: [
-      { label: "It goes to voicemail or nothing happens", points: 0 },
-      { label: "We catch some of them the next day", points: 1 },
-      { label: "We have some automated responses set up", points: 2 },
-      { label: "Every lead gets an instant response, 24/7", points: 3 },
-    ],
-  },
-  {
-    id: "q4",
-    prompt: "How much of your week goes to repetitive tasks that do not actually need you?",
-    scored: true,
-    options: [
-      { label: "Honestly, it feels like most of my week", points: 0 },
-      { label: "Easily 10+ hours", points: 1 },
-      { label: "A few hours here and there", points: 2 },
-      { label: "Almost none, our operations run lean", points: 3 },
-    ],
-  },
-  {
-    id: "q5",
-    prompt: "How consistent is your marketing content?",
-    scored: true,
-    options: [
-      { label: "What content?", points: 0 },
-      { label: "We post when we find the time", points: 1 },
-      { label: "Fairly regular, but it takes a lot of effort", points: 2 },
-      { label: "Consistent and systemized", points: 3 },
-    ],
-  },
-  {
-    id: "q6",
-    prompt: "If AI could fix ONE thing in your business tomorrow, what would it be?",
-    scored: false,
-    options: [
-      { label: "Capturing and converting more leads" },
-      { label: "Getting my time back from repetitive work" },
-      { label: "Better, more consistent marketing" },
-      { label: "Honestly, I am not sure where to start" },
-    ],
-  },
-  {
-    id: "q7",
-    prompt: "How soon are you looking to act on this?",
-    scored: false,
-    options: [
-      { label: "As soon as possible" },
-      { label: "Within the next 90 days" },
-      { label: "Just exploring for now" },
-      { label: "Mostly curious about my score" },
-    ],
-  },
+/**
+ * The parts of each system that never change. Everything niche-specific
+ * (questions, answers, leak math, AI employees, first steps) lives in src/lib/niches/.
+ */
+export const systems: Record<SystemKey, SystemCopy> = {
+  owner: { key: "owner", name: "Owner & Foundations", shortName: "Owner", group: "ground", question: "Does the business run on a plan, or on you?" },
+  offer: { key: "offer", name: "Offer & Pricing", shortName: "Offer", group: "ground", question: "What exactly do people buy from you, and why at that price?" },
+  customer: { key: "customer", name: "Ideal Customer", shortName: "Customer", group: "ground", question: "Who are your best customers, and who should you stop chasing?" },
+  marketing: { key: "marketing", name: "Marketing", shortName: "Marketing", group: "run", question: "Do the right people find you and reach out?" },
+  leads: { key: "leads", name: "Lead Response", shortName: "Leads", group: "run", question: "When someone reaches out, how fast do they hear back?" },
+  sales: { key: "sales", name: "Sales", shortName: "Sales", group: "run", question: "How does a conversation become a yes?" },
+  delivery: { key: "delivery", name: "Delivery & Operations", shortName: "Delivery", group: "run", question: "Does the work get done the same way every time, without you?" },
+  retention: { key: "retention", name: "Retention & Referrals", shortName: "Retention", group: "run", question: "Do customers come back, review you, and send their friends?" },
+};
+
+/** Map order, used for the systems grid, trackers and emails. */
+export const systemOrder: SystemKey[] = [
+  "owner",
+  "offer",
+  "customer",
+  "marketing",
+  "leads",
+  "sales",
+  "delivery",
+  "retention",
 ];
 
+export const groupLabels: Record<SystemCopy["group"], { title: string; subtitle: string }> = {
+  ground: { title: "Ground it", subtitle: "Decide it and write it down" },
+  run: { title: "Run it", subtitle: "The work that repeats every week" },
+};
+
+export const statusCopy: Record<SystemStatus, StatusCopy> = {
+  running: { label: "Running", description: "Works whether or not you are there" },
+  "by-hand": { label: "Held up by hand", description: "Works because someone pushes it" },
+  leaking: { label: "Leaking", description: "Losing time or money every week" },
+};
+
+/**
+ * Question order: industry, priority, the 8 systems, volume, value, team size,
+ * role, revenue, timeline. The niche picked on the industry question decides the
+ * wording of everything after it (see buildQuestions in src/lib/quiz.ts).
+ */
+export const industryQuestion: QuizQuestion = {
+  id: "industry",
+  kind: "context",
+  prompt: "What kind of business do you run?",
+  helper: "We will tailor every question to your industry.",
+  options: [
+    { label: "Home services or trades", niche: "trades" },
+    { label: "Construction (contractors, builders, remodelers)", niche: "construction" },
+    { label: "Professional services (legal, accounting, consulting)", niche: "professional" },
+    { label: "Health and wellness", niche: "wellness" },
+    { label: "Restaurant or hospitality", niche: "hospitality" },
+    { label: "Retail or e-commerce", niche: "retail" },
+    { label: "Real estate", niche: "realestate" },
+    { label: "Something else", niche: "general" },
+  ],
+};
+
+export const priorityPrompt = "Which of these are a problem right now?";
+export const priorityHelper = "Pick all that apply.";
+export const continueLabel = "Continue";
+export const notSureLabel = "Not sure";
+export const priorityUnsureLabel = "Honestly, I am not sure";
+
+export const teamSizeQuestion: QuizQuestion = {
+  id: "teamSize",
+  kind: "context",
+  prompt: "How many people work in the business, including you?",
+  options: [
+    { label: "Just me" },
+    { label: "2 to 5" },
+    { label: "6 to 20" },
+    { label: "21 to 50" },
+    { label: "More than 50" },
+  ],
+};
+
+export const roleQuestion: QuizQuestion = {
+  id: "role",
+  kind: "context",
+  prompt: "What is your role in the business?",
+  options: [
+    { label: "Owner or founder" },
+    { label: "Partner or co-owner" },
+    { label: "Manager or director" },
+    { label: "Team member" },
+  ],
+};
+
+export const revenueQuestion: QuizQuestion = {
+  id: "revenue",
+  kind: "context",
+  prompt: "What is your approximate annual revenue?",
+  options: [
+    { label: "Under $500K", routeToCall: false },
+    { label: "$500K to $1M", routeToCall: false },
+    { label: "$1M to $3M", routeToCall: true },
+    { label: "$3M to $5M", routeToCall: true },
+    { label: "$5M or more", routeToCall: true },
+    { label: "I would rather not say", routeToCall: true },
+  ],
+};
+
+export const timelineQuestion: QuizQuestion = {
+  id: "timeline",
+  kind: "context",
+  prompt: "How soon do you want to act on this?",
+  options: [
+    { label: "As soon as possible" },
+    { label: "Within the next 90 days" },
+    { label: "Just exploring for now" },
+    { label: "Mostly curious about my results" },
+  ],
+};
+
 export const leadGate = {
-  headline: "Your AI Readiness Score is ready.",
-  subhead: "Tell us where to send your full results.",
+  headline: "Your 8-system results are ready.",
+  subhead: "Tell us where to send your full breakdown.",
   phoneTrustLine: "So Andres can personally walk you through your results.",
   consentLine: "By submitting, you agree to be contacted about your results.",
   cta: "Show My Results",
-  submitting: "Calculating your score...",
+  submitting: "Scoring your 8 systems...",
 };
+
+/** Tier order matters: it drives the level track on the results page. */
+export const tierOrder: TierCopy["key"][] = ["running-on-you", "halfway-built", "running-on-systems"];
 
 export const tiers: Record<TierCopy["key"], TierCopy> = {
-  untapped: {
-    key: "untapped",
-    label: "Untapped",
-    headline: (displayScore) =>
-      `Your Score: ${displayScore}/100. You are sitting on the biggest untapped opportunity in this audit.`,
-    body: "Right now, your competitors' AI is answering calls, following up with leads, and producing content while you are doing all of it manually. Every week this stays the same, you are paying for it in missed revenue, lost hours, or both. The good news: businesses starting from zero see the fastest, most visible wins, often within the first two weeks. But the gap between you and the businesses already using AI compounds monthly. The worst move available to you is waiting.",
+  "running-on-you": {
+    key: "running-on-you",
+    label: "Running on You",
+    headline: "Right now, the business runs on you.",
+    body: "It moves only as fast as you can push it. Every system you fix frees time and money for the next one.",
   },
-  "in-motion": {
-    key: "in-motion",
-    label: "In Motion",
-    headline: (displayScore) =>
-      `Your Score: ${displayScore}/100. You have started. Now the money is in the system.`,
-    body: "You have adopted AI, but adoption without a system is where most businesses get stuck, and where most of the money leaks out. Scattered tools, inconsistent use, no connection to revenue. You are in the most dangerous position of the three: you are paying for AI in time and subscriptions without capturing the return, and the longer the tools stay disconnected, the more workflow habits harden around the leaks. You do not need more tools. You need the system that makes the ones you have pay for themselves.",
+  "halfway-built": {
+    key: "halfway-built",
+    label: "Halfway Built",
+    headline: "Some systems run on their own. The rest still run on you.",
+    body: "The ones held up by hand are where hours and margin leak. Close them one at a time, starting with your bottleneck.",
   },
-  "at-the-edge": {
-    key: "at-the-edge",
-    label: "At the Edge",
-    headline: (displayScore) =>
-      `Your Score: ${displayScore}/100. You are ahead. Here is how it stays that way.`,
-    body: "You have built a real advantage. Here is the uncomfortable part: an advantage this valuable does not maintain itself. AI capabilities are shifting every quarter, and what is working for you today is already being commoditized. The businesses that stay ahead treat AI like revenue infrastructure with strategy behind it, not a set-it-and-forget-it project. The question for you is not whether AI works. It is whether what you have built is still the best version of itself six months from now.",
+  "running-on-systems": {
+    key: "running-on-systems",
+    label: "Running on Systems",
+    headline: "Your business runs on systems. Now make them work together.",
+    body: "Connect them so a lead flows to a quote, a job, an invoice and a review without retyping, then put AI on what still repeats.",
   },
 };
 
-export const calloutBank: Record<CalloutKey, Callout> = {
-  q3_low: {
-    title: "Every Lead Answered",
-    body: "Leads that reach out after hours are the easiest revenue you are currently losing. An AI response system answers every call and message instantly, 24/7, and books them before they call the next business on the list.",
-  },
-  q4_low: {
-    title: "Get Your Week Back",
-    body: "The repetitive work eating your schedule is exactly what AI automations handle best. Most owners reclaim 5 to 15 hours per week, time that goes back into revenue-producing work or back into your life.",
-  },
-  q5_low: {
-    title: "Marketing That Ships Itself",
-    body: "Consistent, on-brand content is a system problem, not a willpower problem. With your brand voice loaded into an AI content engine, publishing becomes a weekly rhythm instead of a monthly scramble.",
-  },
-  q2_low: {
-    title: "Start With a Foundation, Not a Tool",
-    body: "The businesses that win with AI do not start by buying software. They start by capturing their brand voice, offers, and customers in one place, then point AI at it. That foundation makes every tool you add later actually work.",
-  },
-  priority_leads: {
-    title: "Your Priority: More Leads Converted",
-    body: "You said lead capture is the thing to fix first. That is usually the fastest path to measurable ROI, and the first system we would look at together.",
-  },
-  priority_time: {
-    title: "Your Priority: Time Back",
-    body: "You said your time is the thing to fix first. The audit call will map exactly which of your weekly tasks can come off your plate first.",
-  },
-  priority_marketing: {
-    title: "Your Priority: Consistent Marketing",
-    body: "You said marketing consistency is the thing to fix first. That is a solved problem with the right content system, and it is one of the fastest things to stand up.",
-  },
-  priority_unsure: {
-    title: "Not Sure Where to Start? That Is the Point of the Call",
-    body: "Most owners are not sure, and guessing is expensive. The audit call exists to give you a clear, prioritized answer for your specific business.",
-  },
+/** Compares what the owner said hurts with what their answers show. */
+export const priorityInsight = {
+  match: (system: string, pickedCount: number): Omit<PriorityInsight, "kind"> => ({
+    title: "You called it.",
+    body:
+      pickedCount > 1
+        ? `${system} is on your list, and it is the one your answers point to first. Start there.`
+        : `${system} is what you feel, and it is what your answers show. Start there.`,
+  }),
+  mismatch: (stated: string[], actual: string): Omit<PriorityInsight, "kind"> => ({
+    title: "What you feel vs. what is leaking",
+    body:
+      stated.length > 1
+        ? `The problems you feel are often downstream of the one causing them. Fix ${actual} first and the rest usually gets easier.`
+        : `The problem you feel is often downstream of the one causing it. Fix ${actual} first and ${stated[0]} usually gets easier.`,
+  }),
+  unsure: (actual: string): Omit<PriorityInsight, "kind"> => ({
+    title: "Not sure where to start? Start here.",
+    body: `Your answers point to ${actual} as the system to fix first.`,
+  }),
 };
 
-/** Keyed by the exact Q1 answer label. */
+/** Keyed by the exact industry answer label. Short: it shows as a one-line tag. */
 export const industryLines: Record<string, string> = {
-  "Health & wellness clinic":
-    "For wellness clinics, the biggest AI wins usually start with answering every patient call and automating booking and follow-up.",
-  "Dental practice":
-    "For dental practices, the biggest AI wins usually start with capturing the calls your front desk physically cannot answer.",
-  "Med spa":
-    "For med spas, speed wins: the first practice to respond to a DM or call usually wins the client, and AI makes your response instant.",
-  "Home services":
-    "For home services, every missed call is a job that went to a competitor. AI call coverage is usually the fastest win.",
-  "Restaurant or food business":
-    "For restaurants, AI usually pays for itself first in handling calls, reservations, and repetitive questions so your team can stay on the floor.",
+  "Home services or trades":
+    "In home services, every missed call is a job for the next company on the list.",
+  "Construction (contractors, builders, remodelers)":
+    "In construction, the builder who answers and follows up first usually gets the bid.",
   "Professional services (legal, accounting, consulting)":
-    "For professional service firms, AI usually wins first at intake: qualifying leads and freeing billable hours from repetitive questions.",
+    "In professional services, AI usually wins first at intake, freeing billable hours.",
+  "Health and wellness":
+    "In health and wellness, fast answers and easy booking usually pay off first.",
+  "Restaurant or hospitality":
+    "In hospitality, AI usually pays off first on calls, reservations and repeat questions.",
+  "Retail or e-commerce":
+    "In retail and e-commerce, AI usually pays off first in questions, follow-up and repeat buyers.",
+  "Real estate":
+    "In real estate, speed to lead decides who gets the appointment.",
   "Something else":
-    "Whatever your industry, the playbook starts the same way: find where revenue or hours are leaking, then point AI directly at it.",
+    "In any industry, the playbook is the same: find the leak, then point AI at it.",
 };
 
 export const resultsPage = {
-  opportunitiesHeading: "Your Biggest Opportunities",
+  scoreCaption: "Your 8-system score",
+  levelsLabel: "Where you are",
+  insightLabels: { said: "You said", picked: "You picked", answers: "Your answers", unsure: "Not sure" },
+  systemsHeading: "Your 8 systems",
+  systemsHint: "Tap any system to explore it",
+  bottleneckTag: "Your bottleneck",
+  bottleneckTagAllRunning: "Next to sharpen",
+  exploringTag: "Exploring",
+  backToBottleneck: "Back to your bottleneck",
+  leakLabel: "What it could cost",
+  leakExampleTag: "Example math",
+  leakFootnote: "Swap in your own numbers to see your real leak.",
+  aiLabel: "AI employees for this",
+  stepsLabel: "Start this week",
+  stepsProgress: (done: number, total: number) => `${done} of ${total} done`,
   about: {
     heading: "Who is behind this audit?",
-    copy: "I am Andres Diaz, founder of The Creative Strategist, a South Florida marketing consultancy helping business owners use AI to make money, save time, and grow. We are not a software company and we do not sell hype. Everything we build starts with your brand, your voice, and your numbers, a methodology we call the Master Brain, and every recommendation is measured against one question: does this make or save you money?",
-    bullets: [
-      "Strategy first: we diagnose before we prescribe",
-      "Done-for-you: you approve, we build, test, and manage",
-      "Money-first: measured in revenue and hours, not vanity metrics",
+    name: "Andres Diaz",
+    role: "Founder, The Creative Strategist",
+    copy: "We help business owners save time and money with AI, and make more of it with marketing. Everything starts with your brand, your voice and your numbers.",
+    points: [
+      { title: "Strategy first", detail: "We diagnose before we prescribe" },
+      { title: "Done for you", detail: "You approve, we build, test and manage" },
+      { title: "Money first", detail: "Measured in revenue and hours" },
     ],
   },
-  cta: {
-    headline: "Your score told you where you stand. The audit call tells you what to do about it.",
+  /** Booking: the calendar shows for every lead; these buttons jump to it. */
+  book: {
+    anchor: "book",
+    button: "Book a free 30-minute call",
+    buttonNote: "Free. No pitch. Pick a time that works for you.",
+    floating: "Book a free call",
+    calendarHeading: "Pick a time for your free 30-minute call",
+  },
+  callRoute: {
+    eyebrow: "Free Bottleneck Review",
+    headline: "See what it is really costing you.",
+    headlineAccent: "really costing you",
+    points: [
+      "Walk through your 8 systems together",
+      "Put real hours and dollars on your bottleneck",
+      "See where AI fits, and where it is not worth it yet",
+    ],
+    meta: "30 minutes. Free. Specific to your business.",
+    emailButton: "Book Your Free Bottleneck Review",
+    emailNote: "30 minutes, free, and specific to your business.",
+  },
+  starterRoute: {
+    eyebrow: "Your next 30 days",
+    headline: "Start with your bottleneck.",
+    headlineAccent: "your bottleneck",
+    points: [
+      "Do the three steps above this week",
+      "Take the audit again in 30 days",
+      "See which systems moved",
+    ],
     subhead:
-      "Book your free AI Readiness Audit call. In 20 minutes, Andres will walk through your results and show you where AI can actually make or save you money in your business, and where it is not worth your time yet.",
+      "At your stage, the fastest progress comes from fixing one system before adding tools or people. Start with the three steps, then take the audit again in 30 days.",
+    resourceButton: "Get the free guide",
+    talkPrompt: "Want help with it? Book a free 30-minute call below.",
   },
 };

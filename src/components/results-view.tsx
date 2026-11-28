@@ -1,38 +1,24 @@
 "use client";
 
-import Image from "next/image";
-import { motion } from "framer-motion";
-import {
-  CircleDollarSign,
-  Clock,
-  Compass,
-  Layers,
-  Megaphone,
-  PhoneCall,
-  Target,
-  Wrench,
-  type LucideIcon,
-} from "lucide-react";
-import { resultsPage, site } from "@/lib/content";
+import { useRef, useState } from "react";
+import { AnimatePresence, MotionConfig, motion } from "framer-motion";
+import { Lightbulb } from "lucide-react";
+import { resultsPage, systemOrder } from "@/lib/content";
 import { computeResult } from "@/lib/scoring";
-import type { CalloutKey, SubmitPayload } from "@/lib/types";
+import type { SubmitPayload, SystemKey } from "@/lib/types";
 import { Logo } from "./logo";
 import { Gauge } from "./gauge";
-import { CalendlyEmbed } from "./calendly-embed";
 import { SiteFooter } from "./site-footer";
+import { LevelTrack } from "./results/level-track";
+import { InsightCompare } from "./results/insight-compare";
+import { SystemMap } from "./results/system-map";
+import { SystemDetail } from "./results/system-detail";
+import { AboutCard } from "./results/about-card";
+import { CtaSection } from "./results/cta-section";
+import { HeroPanel } from "./hero-panel";
+import { BookCallButton, FloatingBookCall } from "./results/book-call";
 
-const CALLOUT_ICONS: Record<CalloutKey, LucideIcon> = {
-  q3_low: PhoneCall,
-  q4_low: Clock,
-  q5_low: Megaphone,
-  q2_low: Layers,
-  priority_leads: PhoneCall,
-  priority_time: Clock,
-  priority_marketing: Megaphone,
-  priority_unsure: Compass,
-};
-
-const ABOUT_BULLET_ICONS: LucideIcon[] = [Target, Wrench, CircleDollarSign];
+const HERO_ID = "results-score";
 
 const sectionReveal = {
   initial: { opacity: 0, y: 20 },
@@ -41,118 +27,143 @@ const sectionReveal = {
   transition: { duration: 0.45, ease: "easeOut" as const },
 };
 
+function emptySteps(): Record<SystemKey, boolean[]> {
+  return Object.fromEntries(systemOrder.map((key) => [key, [false, false, false]])) as Record<
+    SystemKey,
+    boolean[]
+  >;
+}
+
 export function ResultsView({ payload }: { payload: SubmitPayload }) {
   const result = computeResult(payload.answers);
   const fullName = `${payload.lead.firstName} ${payload.lead.lastName}`.trim();
+  const allRunning = result.statuses[result.bottleneck] === "running";
+
+  const [selected, setSelected] = useState<SystemKey>(result.bottleneck);
+  const [stepsDone, setStepsDone] = useState<Record<SystemKey, boolean[]>>(emptySteps);
+  const detailRef = useRef<HTMLDivElement>(null);
+
+  function selectSystem(key: SystemKey) {
+    setSelected(key);
+    // Bring the detail panel into view when it sits below the fold, mostly on phones.
+    requestAnimationFrame(() => {
+      const panel = detailRef.current;
+      if (panel && panel.getBoundingClientRect().top > window.innerHeight * 0.55) {
+        panel.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    });
+  }
+
+  function toggleStep(index: number) {
+    setStepsDone((prev) => {
+      const next = [...prev[selected]];
+      next[index] = !next[index];
+      return { ...prev, [selected]: next };
+    });
+  }
 
   return (
-    <div className="bg-radial-glow min-h-dvh">
-      <header className="flex h-16 items-center justify-center px-4 pt-2">
-        <Logo className="h-7 w-auto sm:h-8" />
-      </header>
+    <MotionConfig reducedMotion="user">
+      <div className="surface min-h-dvh">
+        <header className="flex h-16 items-center justify-center px-4 pt-2">
+          <Logo className="h-7 w-auto sm:h-8" />
+        </header>
 
-      <main className="mx-auto w-full max-w-2xl px-5 sm:px-6">
-        {/* 1. Score gauge */}
-        <section className="pt-8 sm:pt-10">
-          <Gauge score={result.displayScore} tierLabel={result.tier.label} />
-        </section>
-
-        {/* 2 + 3. Tier copy and industry line */}
-        <motion.section {...sectionReveal} className="mt-10">
-          <h1 className="text-center font-display text-2xl font-bold leading-snug sm:text-3xl">
-            {result.tier.headline(result.displayScore)}
-          </h1>
-          <p className="mt-5 text-base leading-relaxed text-white/75 sm:text-lg">
-            {result.tier.body}
-          </p>
-          <p className="mt-5 border-l-2 border-orange pl-4 text-base leading-relaxed text-white/85 sm:text-lg">
-            {result.industryLine}
-          </p>
-        </motion.section>
-
-        {/* 4. Opportunity callouts */}
-        <motion.section {...sectionReveal} className="mt-12">
-          <h2 className="font-display text-xl font-bold sm:text-2xl">
-            {resultsPage.opportunitiesHeading}
-          </h2>
-          <div className="mt-5 flex flex-col gap-4">
-            {result.callouts.map((callout) => {
-              const Icon = CALLOUT_ICONS[callout.key] ?? Compass;
-              return (
-                <div
-                  key={callout.key}
-                  className="rounded-2xl border border-white/10 bg-white/[0.05] p-5 shadow-card"
-                >
-                  <div className="flex items-center gap-3">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-orange/15 text-orange">
-                      <Icon size={20} />
-                    </span>
-                    <h3 className="font-display text-lg font-bold leading-snug">
-                      {callout.title}
-                    </h3>
-                  </div>
-                  <p className="mt-3 text-[0.95rem] leading-relaxed text-white/70">
-                    {callout.body}
-                  </p>
-                </div>
-              );
-            })}
-          </div>
-        </motion.section>
-
-        {/* 5. Mini landing page */}
-        <motion.section {...sectionReveal} className="mt-14">
-          <h2 className="text-center font-display text-xl font-bold sm:text-2xl">
-            {resultsPage.about.heading}
-          </h2>
-          <div className="mt-6 flex flex-col items-center">
-            <div className="rounded-full bg-orange p-1">
-              <Image
-                src="/andres-headshot.png"
-                alt="Andres Diaz, founder of The Creative Strategist"
-                width={128}
-                height={128}
-                className="h-32 w-32 rounded-full object-cover object-top"
-                priority={false}
-              />
-            </div>
-            <p className="mt-6 text-base leading-relaxed text-white/75">
-              {resultsPage.about.copy}
+        <main className="mx-auto w-full max-w-2xl px-4 sm:px-6">
+          {/* 1. Score, level and the one-line read */}
+          <HeroPanel className="mt-2 px-5 pb-8 pt-7 text-center sm:px-8">
+            <div id={HERO_ID} className="absolute inset-x-0 bottom-24 h-px" aria-hidden="true" />
+            <p className="font-display text-xs font-bold uppercase tracking-[0.2em] text-white/55">
+              {resultsPage.scoreCaption}
             </p>
-            <ul className="mt-6 w-full space-y-3">
-              {resultsPage.about.bullets.map((bullet, index) => {
-                const Icon = ABOUT_BULLET_ICONS[index] ?? Target;
-                return (
-                  <li key={bullet} className="flex items-start gap-3">
-                    <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-orange/15 text-orange">
-                      <Icon size={16} />
-                    </span>
-                    <span className="pt-1 text-[0.95rem] leading-relaxed text-white/85">
-                      {bullet}
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        </motion.section>
+            <div className="mt-3">
+              <Gauge score={result.displayScore} tierLabel={result.tier.label} />
+            </div>
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.6, duration: 0.45 }}
+            >
+              <h1 className="mx-auto mt-6 max-w-lg font-display text-2xl font-bold leading-snug sm:text-3xl">
+                {result.tier.headline}
+              </h1>
+              <p className="mx-auto mt-3 max-w-md text-[0.95rem] leading-relaxed text-white/70">
+                {result.tier.body}
+              </p>
+              <div className="mt-6">
+                <LevelTrack current={result.tier.key} label={resultsPage.levelsLabel} />
+              </div>
+              <p className="mx-auto mt-6 inline-flex max-w-md items-start gap-2 rounded-2xl border border-white/10 bg-white/[0.07] px-4 py-2.5 text-left text-sm leading-snug text-white/80">
+                <Lightbulb size={16} className="mt-0.5 shrink-0 text-gold" aria-hidden="true" />
+                {result.industryLine}
+              </p>
+            </motion.div>
+          </HeroPanel>
 
-        {/* 6. CTA + Calendly */}
-        <motion.section {...sectionReveal} className="mt-14">
-          <h2 className="text-center font-display text-2xl font-bold leading-snug sm:text-3xl">
-            {resultsPage.cta.headline}
-          </h2>
-          <p className="mt-4 text-center text-base leading-relaxed text-white/75">
-            {resultsPage.cta.subhead}
-          </p>
-          <div className="mt-7">
-            <CalendlyEmbed url={site.calendlyUrl} name={fullName} email={payload.lead.email} />
-          </div>
-        </motion.section>
-      </main>
+          {/* Bold booking button right under the score */}
+          <motion.section {...sectionReveal} className="mt-6">
+            <BookCallButton />
+          </motion.section>
 
-      {/* 7. Footer */}
-      <SiteFooter />
-    </div>
+          {/* 2. What they said vs. what the answers show */}
+          <motion.section {...sectionReveal} className="mt-12">
+            <InsightCompare
+              insight={result.insight}
+              stated={result.statedPriorities}
+              bottleneck={result.bottleneck}
+            />
+          </motion.section>
+
+          {/* 3. All 8 systems, tappable */}
+          <motion.section {...sectionReveal} className="mt-12">
+            <SystemMap
+              scores={result.scores}
+              statuses={result.statuses}
+              bottleneck={result.bottleneck}
+              selected={selected}
+              onSelect={selectSystem}
+            />
+          </motion.section>
+
+          {/* 4. The selected system, the bottleneck by default */}
+          <section ref={detailRef} className="mt-6 scroll-mt-4" aria-live="polite">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={selected}
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.25, ease: "easeOut" }}
+              >
+                <SystemDetail
+                  niche={result.niche}
+                  system={selected}
+                  points={result.scores[selected]}
+                  status={result.statuses[selected]}
+                  isBottleneck={selected === result.bottleneck}
+                  allRunning={allRunning}
+                  stepsDone={stepsDone[selected]}
+                  onToggleStep={toggleStep}
+                  onBack={() => selectSystem(result.bottleneck)}
+                />
+              </motion.div>
+            </AnimatePresence>
+          </section>
+
+          {/* 5. Who is behind it */}
+          <motion.section {...sectionReveal} className="mt-14">
+            <AboutCard />
+          </motion.section>
+
+          {/* 6. Next step, routed by revenue */}
+          <motion.section {...sectionReveal} className="mt-12">
+            <CtaSection route={result.route} name={fullName} email={payload.lead.email} />
+          </motion.section>
+        </main>
+
+        <SiteFooter />
+        <FloatingBookCall heroId={HERO_ID} />
+      </div>
+    </MotionConfig>
   );
 }

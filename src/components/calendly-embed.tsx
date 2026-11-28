@@ -60,7 +60,7 @@ export function CalendlyEmbed({ url, name, email }: CalendlyEmbedProps) {
   }, [url, name, email]);
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-white/10 bg-white">
+    <div className="overflow-hidden rounded-3xl border border-line bg-white shadow-soft">
       <div ref={containerRef} style={{ minWidth: "300px", height: "740px" }} />
     </div>
   );

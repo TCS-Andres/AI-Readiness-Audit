@@ -1,7 +1,7 @@
 export function ProgressBar({ percent }: { percent: number }) {
   return (
     <div
-      className="fixed inset-x-0 top-0 z-50 h-1 bg-white/10"
+      className="fixed inset-x-0 top-0 z-50 h-1 bg-navy/10"
       role="progressbar"
       aria-valuenow={Math.round(percent)}
       aria-valuemin={0}

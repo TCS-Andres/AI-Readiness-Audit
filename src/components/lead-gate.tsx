@@ -69,24 +69,24 @@ export function LeadGate({ submitting, onSubmit }: LeadGateProps) {
 
   const inputClass = (key: FieldKey) =>
     clsx(
-      "mt-1.5 w-full rounded-xl border bg-white/[0.06] px-4 py-3.5 text-base text-white placeholder-white/35 outline-none transition focus:bg-white/10",
-      errors[key] ? "border-gold" : "border-white/15 focus:border-orange"
+      "mt-1.5 w-full rounded-xl border bg-white px-4 py-3.5 text-base text-navy placeholder-navy-300 outline-none transition focus:ring-4 focus:ring-orange/15",
+      errors[key] ? "border-[#D9534F]" : "border-line focus:border-orange"
     );
 
   const errorText = (key: FieldKey) =>
-    errors[key] ? <p className="mt-1.5 text-sm text-gold">{errors[key]}</p> : null;
+    errors[key] ? <p className="mt-1.5 text-sm font-medium text-[#B83B37]">{errors[key]}</p> : null;
 
   return (
     <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-5 pb-14 pt-2 sm:max-w-lg">
       <h1 className="text-center font-display text-2xl font-bold leading-snug sm:text-3xl">
         {leadGate.headline}
       </h1>
-      <p className="mt-2 text-center text-base text-white/70">{leadGate.subhead}</p>
+      <p className="mt-2 text-center text-base text-navy-400">{leadGate.subhead}</p>
 
-      <form onSubmit={handleSubmit} noValidate className="mt-7 flex flex-col gap-4">
+      <form onSubmit={handleSubmit} noValidate className="mt-7 flex flex-col gap-4 rounded-3xl border border-line bg-white p-5 shadow-soft sm:p-6">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <label htmlFor="firstName" className="text-sm font-medium text-white/80">
+            <label htmlFor="firstName" className="font-display text-[13px] font-bold text-navy">
               First name
             </label>
             <input
@@ -101,7 +101,7 @@ export function LeadGate({ submitting, onSubmit }: LeadGateProps) {
             {errorText("firstName")}
           </div>
           <div>
-            <label htmlFor="lastName" className="text-sm font-medium text-white/80">
+            <label htmlFor="lastName" className="font-display text-[13px] font-bold text-navy">
               Last name
             </label>
             <input
@@ -118,7 +118,7 @@ export function LeadGate({ submitting, onSubmit }: LeadGateProps) {
         </div>
 
         <div>
-          <label htmlFor="email" className="text-sm font-medium text-white/80">
+          <label htmlFor="email" className="font-display text-[13px] font-bold text-navy">
             Email
           </label>
           <input
@@ -136,7 +136,7 @@ export function LeadGate({ submitting, onSubmit }: LeadGateProps) {
         </div>
 
         <div>
-          <label htmlFor="phone" className="text-sm font-medium text-white/80">
+          <label htmlFor="phone" className="font-display text-[13px] font-bold text-navy">
             Phone number
           </label>
           <input
@@ -150,12 +150,12 @@ export function LeadGate({ submitting, onSubmit }: LeadGateProps) {
             className={inputClass("phone")}
             placeholder="(305) 555-0123"
           />
-          <p className="mt-1.5 text-xs text-white/55">{leadGate.phoneTrustLine}</p>
+          <p className="mt-1.5 text-xs text-navy-400">{leadGate.phoneTrustLine}</p>
           {errorText("phone")}
         </div>
 
         <div>
-          <label htmlFor="businessName" className="text-sm font-medium text-white/80">
+          <label htmlFor="businessName" className="font-display text-[13px] font-bold text-navy">
             Business name
           </label>
           <input
@@ -170,7 +170,7 @@ export function LeadGate({ submitting, onSubmit }: LeadGateProps) {
           {errorText("businessName")}
         </div>
 
-        <p className="mt-1 text-center text-xs text-white/55">{leadGate.consentLine}</p>
+        <p className="mt-1 text-center text-xs text-navy-400">{leadGate.consentLine}</p>
 
         <button
           type="submit"

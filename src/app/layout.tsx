@@ -17,13 +17,13 @@ const body = DM_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "AI Readiness Audit | The Creative Strategist",
+  title: "8-System Audit | The Creative Strategist",
   description:
-    "Answer 7 quick questions and get your personalized AI Readiness Score, plus the specific opportunities hiding in your business. Takes about 90 seconds.",
+    "Every business runs on 8 systems. Answer 16 quick questions, written for your industry, to find the one costing you the most and where AI can take work off your plate.",
 };
 
 export const viewport: Viewport = {
-  themeColor: "#1C192A",
+  themeColor: "#F4F3EF",
   width: "device-width",
   initialScale: 1,
 };
@@ -35,7 +35,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={`${display.variable} ${body.variable}`}>
-      <body className="min-h-screen bg-navy font-sans text-white antialiased">
+      <body className="min-h-screen bg-paper font-sans text-navy antialiased">
         {children}
       </body>
     </html>

@@ -2,19 +2,19 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { ArrowLeft } from "lucide-react";
-import { questions } from "@/lib/content";
+import { QUESTION_COUNT, buildQuestions, nicheForIndustry } from "@/lib/quiz";
 import { isValidAnswerSet } from "@/lib/scoring";
 import { loadSource, sanitizeSource, saveResultSession, saveSource } from "@/lib/session";
-import type { LeadFields, QuestionId, QuizAnswers, SubmitPayload } from "@/lib/types";
+import type { LeadFields, QuestionId, QuizAnswers, SubmitPayload, AnswerValue } from "@/lib/types";
 import { Logo } from "./logo";
 import { ProgressBar } from "./progress-bar";
 import { WelcomeScreen } from "./welcome-screen";
 import { QuestionScreen } from "./question-screen";
 import { LeadGate } from "./lead-gate";
 
-const TOTAL_QUESTIONS = questions.length;
+const TOTAL_QUESTIONS = QUESTION_COUNT;
 const GATE_STEP = TOTAL_QUESTIONS + 1;
 
 const screenVariants = {
@@ -27,11 +27,15 @@ export function AuditFunnel() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  /** 0 = welcome, 1..7 = questions, 8 = lead gate */
+  /** 0 = welcome, 1..16 = questions, 17 = lead gate */
   const [step, setStep] = useState(0);
   const [direction, setDirection] = useState(1);
   const [answers, setAnswers] = useState<Partial<QuizAnswers>>({});
   const [submitting, setSubmitting] = useState(false);
+
+  // The industry answer picks the niche, which rewrites every question after it.
+  const niche = nicheForIndustry(answers.industry) ?? "general";
+  const activeQuestions = useMemo(() => buildQuestions(niche), [niche]);
 
   useEffect(() => {
     const src = searchParams.get("src");
@@ -56,8 +60,12 @@ export function AuditFunnel() {
   }
 
   function handleAnswer(questionId: QuestionId) {
-    return (label: string) => {
-      setAnswers((prev) => ({ ...prev, [questionId]: label }));
+    return (value: AnswerValue) => {
+      setAnswers((prev) => {
+        // A new industry means new answer wording, so earlier answers no longer apply.
+        if (questionId === "industry" && prev.industry !== value) return { industry: value as string };
+        return { ...prev, [questionId]: value };
+      });
       goForward();
     };
   }
@@ -89,10 +97,11 @@ export function AuditFunnel() {
     router.push("/results");
   }
 
-  const currentQuestion = step >= 1 && step <= TOTAL_QUESTIONS ? questions[step - 1] : null;
+  const currentQuestion = step >= 1 && step <= TOTAL_QUESTIONS ? activeQuestions[step - 1] : null;
 
   return (
-    <div className="bg-radial-glow flex min-h-dvh flex-col">
+    <MotionConfig reducedMotion="user">
+    <div className="surface flex min-h-dvh flex-col">
       {step > 0 && <ProgressBar percent={progressPercent} />}
 
       <header className="relative flex h-16 shrink-0 items-center justify-center px-4 pt-2">
@@ -101,7 +110,7 @@ export function AuditFunnel() {
             type="button"
             onClick={goBack}
             aria-label="Go back"
-            className="absolute left-2 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full text-white/55 transition hover:text-white"
+            className="absolute left-2 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full text-navy-400 transition hover:bg-navy/5 hover:text-navy"
           >
             <ArrowLeft size={22} />
           </button>
@@ -138,5 +147,6 @@ export function AuditFunnel() {
         </AnimatePresence>
       </main>
     </div>
+    </MotionConfig>
   );
 }
