@@ -1,10 +1,11 @@
 "use client";
 
 import { BookOpen, CalendarCheck, CircleCheck, Route as RouteIcon } from "lucide-react";
-import { resultsPage, site } from "@/lib/content";
+import { personal, resultsPage, site } from "@/lib/content";
 import type { Route } from "@/lib/types";
 import { CalendlyEmbed } from "../calendly-embed";
 import { AccentText } from "../accent-text";
+import { Headshot } from "../headshot";
 
 function Points({ points }: { points: string[] }) {
   return (
@@ -40,6 +41,15 @@ export function CtaSection({ route, name, email }: { route: Route; name: string;
         <h2 className="mt-3 font-display text-2xl font-bold leading-snug sm:text-3xl">
           <AccentText text={copy.headline} accent={copy.headlineAccent} />
         </h2>
+        <div className="mt-4 flex items-center gap-3 rounded-2xl border border-line bg-white/70 p-2.5 pr-4">
+          <Headshot size={64} />
+          <div>
+            <p className="font-display font-bold leading-tight">{personal.name}</p>
+            <p className="mt-0.5 text-sm leading-snug text-navy-400">
+              {route === "call" ? personal.cardCall : personal.cardStarter}
+            </p>
+          </div>
+        </div>
         <Points points={copy.points} />
         {route === "call" ? (
           <p className="mt-5 text-sm text-navy-400">{resultsPage.callRoute.meta}</p>

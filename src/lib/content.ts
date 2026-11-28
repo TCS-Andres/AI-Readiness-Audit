@@ -238,6 +238,19 @@ export const industryLines: Record<string, string> = {
     "In any industry, the playbook is the same: find the leak, then point AI at it.",
 };
 
+/** The personal sign-off: the photo card in the lead email and on the results page. */
+export const personal = {
+  name: "Andres Diaz",
+  role: "Founder, The Creative Strategist",
+  emailGreeting: (firstName: string) => `${firstName}, want me to walk you through this?`,
+  emailBody: (bottleneck: string) =>
+    `I would be glad to. On a free 30-minute call, I will go through your 8 systems with you, put real hours and dollars on ${bottleneck}, and show you where AI can take work off your plate. No pitch, no pressure.`,
+  emailButton: "Book a free 30-minute call",
+  emailNote: "Or just reply to this email. It comes straight to me.",
+  cardCall: "I will walk you through your results myself.",
+  cardStarter: "Want a hand with it? I am one free call away.",
+};
+
 export const resultsPage = {
   scoreCaption: "Your 8-system score",
   levelsLabel: "Where you are",

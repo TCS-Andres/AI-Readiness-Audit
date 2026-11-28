@@ -1,8 +1,8 @@
-import { resultsPage, site, statusCopy, systemOrder, systems } from "./content";
-import { formatMoney, leakExampleText } from "./format";
+import { personal, resultsPage, site, statusCopy, systemOrder, systems, tierOrder, tiers } from "./content";
+import { formatMoney } from "./format";
 import { systemContent } from "./quiz";
 import { withBase } from "./base-path";
-import type { AuditResult, SubmitPayload } from "./types";
+import type { AuditResult, SubmitPayload, SystemStatus } from "./types";
 
 /**
  * Both emails are built as email-safe HTML: table layout, inline styles,
@@ -122,6 +122,22 @@ export function buildInternalEmail(
   return { subject, html };
 }
 
+/** Solid status badges, same colors as the site. Text color keeps them readable. */
+const STATUS_SOLID: Record<SystemStatus, { bg: string; fg: string }> = {
+  running: { bg: "#2B69D8", fg: "#FFFFFF" },
+  "by-hand": { bg: "#FCDF09", fg: "#1C192A" },
+  leaking: { bg: "#F28D3D", fg: "#1C192A" },
+};
+
+const PAPER = "#F4F3EF";
+const LINE = "#E4E2EA";
+const BODY = "#4A4658";
+const CARD = `background-color:#FFFFFF;border:1px solid ${LINE};border-radius:18px;`;
+
+function pill(text: string, bg: string, fg: string, size = 12): string {
+  return `<span style="display:inline-block;background-color:${bg};color:${fg};border-radius:999px;padding:4px 10px;font-family:${FONT_STACK};font-size:${size}px;font-weight:700;white-space:nowrap;">${esc(text)}</span>`;
+}
+
 export function buildLeadEmail(
   payload: SubmitPayload,
   result: AuditResult,
@@ -130,104 +146,148 @@ export function buildLeadEmail(
   const { lead } = payload;
   const bottleneck = { ...systems[result.bottleneck], ...systemContent(result.niche, result.bottleneck) };
   const subject = `${lead.firstName}, your 8-system results: ${bottleneck.name} is your bottleneck`;
+  const asset = (path: string) => `${opts.baseUrl}${withBase(path)}`;
+  const p = (text: string, style: string) =>
+    `<p style="margin:0;font-family:${FONT_STACK};${style}">${text}</p>`;
 
-  const STATUS_COLORS: Record<string, string> = {
-    running: "#2B69D8",
-    "by-hand": "#4A4658",
-    leaking: ORANGE,
-  };
+  // Level bar: three segments, current one lit.
+  const currentLevel = tierOrder.indexOf(result.tier.key);
+  const levelBar = `
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:20px;"><tr>
+      ${tierOrder
+        .map((key, index) => {
+          const bg = index === currentLevel ? ORANGE : index < currentLevel ? "#8A5A34" : "#3A3650";
+          const color = index === currentLevel ? "#FFFFFF" : "#9A95A8";
+          const weight = index === currentLevel ? 700 : 500;
+          return `<td width="33%" valign="top" style="padding:0 2px;">
+            <div style="height:8px;line-height:8px;font-size:0;background-color:${bg};border-radius:8px;">&nbsp;</div>
+            <p style="margin:6px 0 0;text-align:center;font-family:${FONT_STACK};font-size:11px;line-height:1.3;font-weight:${weight};color:${color};">${esc(tiers[key].label)}</p>
+          </td>`;
+        })
+        .join("")}
+    </tr></table>`;
 
-  const stepItems = bottleneck.firstSteps
+  // The leak as number chips, like the site's equation card.
+  const chips = bottleneck.leak.terms
+    .map(
+      (term) =>
+        `${term.op ? `<span style="font-family:${FONT_STACK};font-size:18px;font-weight:700;color:#7F7A8E;padding:0 4px;">${esc(term.op)}</span>` : ""}<span style="display:inline-block;background-color:#2B2738;border-radius:10px;padding:8px 12px;margin:4px 2px;text-align:center;"><span style="display:block;font-family:${FONT_STACK};font-size:18px;font-weight:700;color:#FFFFFF;line-height:1.1;">${esc(term.value)}</span><span style="display:block;font-family:${FONT_STACK};font-size:11px;color:#A8A3B5;line-height:1.3;">${esc(term.label)}</span></span>`
+    )
+    .join("");
+
+  const steps = bottleneck.firstSteps
     .map(
       (step, index) => `
-      <tr><td style="padding:0 0 8px;font-family:${FONT_STACK};font-size:14px;line-height:1.6;color:#48484A;"><strong style="color:${ORANGE};">${index + 1}.</strong> ${esc(step)}</td></tr>`
+      <tr>
+        <td width="34" valign="top" style="padding:0 0 12px;"><div style="width:24px;height:24px;border-radius:8px;background-color:${ORANGE};color:${NAVY};font-family:${FONT_STACK};font-size:13px;font-weight:700;line-height:24px;text-align:center;">${index + 1}</div></td>
+        <td valign="top" style="padding:2px 0 12px;font-family:${FONT_STACK};font-size:15px;line-height:1.5;color:${NAVY};">${esc(step)}</td>
+      </tr>`
     )
     .join("");
 
   const systemRows = systemOrder
     .map((key) => {
       const status = result.statuses[key];
+      const solid = STATUS_SOLID[status];
+      const isBottleneck = key === result.bottleneck;
       return `
       <tr>
-        <td style="padding:8px 0;border-bottom:1px solid #ECEAF2;font-family:${FONT_STACK};font-size:14px;color:${NAVY};font-weight:${key === result.bottleneck ? 700 : 500};">${esc(systems[key].name)}</td>
-        <td align="right" style="padding:8px 0;border-bottom:1px solid #ECEAF2;font-family:${FONT_STACK};font-size:13px;font-weight:700;color:${STATUS_COLORS[status]};white-space:nowrap;">${esc(statusCopy[status].label)}</td>
+        <td style="padding:11px 0;border-bottom:1px solid ${LINE};font-family:${FONT_STACK};font-size:15px;color:${NAVY};font-weight:${isBottleneck ? 700 : 500};">${esc(systems[key].name)}${isBottleneck ? ` <span style="white-space:nowrap;background-color:#FDE9D6;color:#9A4E12;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:700;">Bottleneck</span>` : ""}</td>
+        <td align="right" style="padding:11px 0;border-bottom:1px solid ${LINE};white-space:nowrap;">${pill(statusCopy[status].label, solid.bg, solid.fg)}</td>
       </tr>`;
     })
     .join("");
 
-  const bookButton = `<a href="${esc(opts.calendlyUrl)}" style="display:inline-block;background-color:${ORANGE};color:#1C192A;font-family:${FONT_STACK};font-size:16px;font-weight:700;text-decoration:none;padding:14px 32px;border-radius:999px;">${esc(result.route === "call" ? resultsPage.callRoute.emailButton : resultsPage.book.button)}</a>
-            <p style="margin:12px 0 0;font-family:${FONT_STACK};font-size:12px;color:${INK_MUTED};">${esc(resultsPage.callRoute.emailNote)}</p>`;
-  const ctaBlock =
-    result.route === "call"
-      ? bookButton
-      : `<p style="margin:0 0 16px;font-family:${FONT_STACK};font-size:14px;line-height:1.7;color:#48484A;text-align:left;">${esc(resultsPage.starterRoute.subhead)}</p>
-            ${
-              site.starterUrl
-                ? `<p style="margin:0 0 16px;"><a href="${esc(site.starterUrl)}" style="color:${NAVY};font-family:${FONT_STACK};font-size:14px;font-weight:700;">${esc(resultsPage.starterRoute.resourceButton)}</a></p>`
-                : ""
-            }
-            ${bookButton}`;
+  const bottleneckStatus = result.statuses[result.bottleneck];
+  const bottleneckSolid = STATUS_SOLID[bottleneckStatus];
+  const bottleneckTag =
+    bottleneckStatus === "running" ? resultsPage.bottleneckTagAllRunning : resultsPage.bottleneckTag;
+
+  const starterExtra =
+    result.route === "starter"
+      ? `${p(esc(resultsPage.starterRoute.subhead), `font-size:14px;line-height:1.6;color:${BODY};padding-bottom:12px;`)}${
+          site.starterUrl
+            ? p(`<a href="${esc(site.starterUrl)}" style="color:${NAVY};font-weight:700;">${esc(resultsPage.starterRoute.resourceButton)}</a>`, "font-size:14px;padding-bottom:16px;")
+            : ""
+        }`
+      : "";
 
   const html = `<!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
-<body style="margin:0;padding:0;background-color:#F5F3EE;">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#F5F3EE;padding:16px 0;">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"></head>
+<body style="margin:0;padding:0;background-color:${PAPER};">
+  <div style="display:none;max-height:0;overflow:hidden;">${esc(result.tier.headline)} Your bottleneck is ${esc(bottleneck.name)}.</div>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:${PAPER};padding:20px 12px;">
     <tr><td align="center">
-      <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background-color:#FFFFFF;border-radius:12px;overflow:hidden;">
-        <tr>
-          <td align="center" style="background-color:${NAVY};padding:28px 24px;">
-            <img src="${opts.baseUrl}${withBase("/logo-email.png")}" alt="The Creative Strategist" width="190" style="display:block;width:190px;max-width:60%;height:auto;border:0;">
-          </td>
-        </tr>
-        <tr>
-          <td align="center" style="padding:32px 24px 8px;">
-            <p style="margin:0 0 4px;font-family:${FONT_STACK};font-size:14px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:${INK_MUTED};">Your 8-System Score</p>
-            <p style="margin:0;font-family:${FONT_STACK};font-size:56px;font-weight:700;color:${ORANGE};line-height:1;">${result.displayScore}<span style="font-size:24px;color:${INK_MUTED};">/100</span></p>
-            <p style="margin:8px 0 0;font-family:${FONT_STACK};font-size:16px;font-weight:700;color:${NAVY};">${esc(result.tier.label)}</p>
-          </td>
-        </tr>
-        <tr>
-          <td style="padding:24px 24px 0;">
-            <p style="margin:0 0 12px;font-family:${FONT_STACK};font-size:18px;font-weight:700;line-height:1.4;color:${NAVY};">Hi ${esc(lead.firstName)}, ${esc(result.tier.headline)}</p>
-            <p style="margin:0 0 16px;font-family:${FONT_STACK};font-size:14px;line-height:1.7;color:#48484A;">${esc(result.tier.body)}</p>
-            <p style="margin:0 0 24px;font-family:${FONT_STACK};font-size:14px;line-height:1.7;color:#48484A;font-style:italic;">${esc(result.industryLine)}</p>
-          </td>
-        </tr>
-        <tr>
-          <td style="padding:0 24px;">
-            <p style="margin:0 0 4px;font-family:${FONT_STACK};font-size:13px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:${INK_MUTED};border-top:2px solid #ECEAF2;padding-top:24px;">${esc(result.statuses[result.bottleneck] === "running" ? resultsPage.bottleneckTagAllRunning : resultsPage.bottleneckTag)}</p>
-            <p style="margin:0 0 8px;font-family:${FONT_STACK};font-size:20px;font-weight:700;color:${NAVY};">${esc(bottleneck.name)}</p>
-            <p style="margin:0 0 16px;font-family:${FONT_STACK};font-size:14px;line-height:1.7;color:#48484A;"><strong style="color:${NAVY};">${esc(bottleneck.hook)}</strong> ${esc(bottleneck.bottleneckBody)}</p>
-            <p style="margin:0 0 4px;font-family:${FONT_STACK};font-size:14px;font-weight:700;color:${NAVY};">${esc(resultsPage.leakLabel)}</p>
-            <p style="margin:0 0 16px;font-family:${FONT_STACK};font-size:14px;line-height:1.7;color:#48484A;">${esc(bottleneck.leak.formula)}. ${esc(resultsPage.leakExampleTag)}: ${esc(leakExampleText(bottleneck.leak))}.${bottleneck.leak.note ? ` ${esc(bottleneck.leak.note)}` : ""}</p>
-            <p style="margin:0 0 8px;font-family:${FONT_STACK};font-size:14px;font-weight:700;color:${NAVY};">${esc(resultsPage.stepsLabel)}</p>
-            <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${stepItems}</table>
-            <p style="margin:16px 0 4px;font-family:${FONT_STACK};font-size:14px;font-weight:700;color:${NAVY};">${esc(result.insight.title)}</p>
-            <p style="margin:0 0 24px;font-family:${FONT_STACK};font-size:14px;line-height:1.7;color:#48484A;">${esc(result.insight.body)}</p>
-          </td>
-        </tr>
-        <tr>
-          <td style="padding:0 24px 16px;">
-            <p style="margin:0 0 8px;font-family:${FONT_STACK};font-size:18px;font-weight:700;color:${NAVY};border-top:2px solid #ECEAF2;padding-top:24px;">${esc(resultsPage.systemsHeading)}</p>
-            <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${systemRows}</table>
-          </td>
-        </tr>
-        <tr>
-          <td align="center" style="padding:16px 24px 32px;">
-            ${ctaBlock}
-          </td>
-        </tr>
-        <tr>
-          <td style="padding:24px;background-color:#FAFAF7;border-top:1px solid #ECEAF2;">
-            <p style="margin:0 0 4px;font-family:${FONT_STACK};font-size:14px;font-weight:700;color:${NAVY};">Andres Diaz</p>
-            <p style="margin:0 0 12px;font-family:${FONT_STACK};font-size:13px;color:#48484A;">The Creative Strategist</p>
-            <p style="margin:0;font-family:${FONT_STACK};font-size:12px;color:${INK_MUTED};">
-              <a href="${site.url}" style="color:${ORANGE};text-decoration:none;">${esc(site.displayUrl)}</a>
-            </p>
-            <p style="margin:12px 0 0;font-family:${FONT_STACK};font-size:11px;line-height:1.6;color:#8E8E93;">You are receiving this email because you completed the 8-System Audit and asked for your results. If you would rather not hear from us, reply with the word unsubscribe and we will take you off the list.</p>
-          </td>
-        </tr>
+      <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;">
+
+        <!-- Score card -->
+        <tr><td style="background-color:${NAVY};border-radius:24px;padding:28px 26px 26px;text-align:center;">
+          <img src="${asset("/logo-email.png")}" alt="The Creative Strategist" width="170" style="display:inline-block;width:170px;max-width:60%;height:auto;border:0;">
+          ${p("Your 8-System Score", `margin-top:24px;font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#A8A3B5;`)}
+          ${p(`${result.displayScore}<span style="font-size:22px;font-weight:600;color:#8B8797;">/100</span>`, `margin-top:6px;font-size:60px;line-height:1;font-weight:700;color:#FFFFFF;`)}
+          <div style="margin-top:14px;">${pill(result.tier.label, ORANGE, NAVY, 13)}</div>
+          ${p(`Hi ${esc(lead.firstName)},`, `margin-top:20px;font-size:16px;line-height:1.4;font-weight:600;color:#C9C5D4;`)}
+          ${p(esc(result.tier.headline), `margin-top:4px;font-size:22px;line-height:1.35;font-weight:700;color:#FFFFFF;`)}
+          ${p(esc(result.tier.body), `margin-top:10px;font-size:15px;line-height:1.6;color:#C9C5D4;`)}
+          ${levelBar}
+          ${p(esc(result.industryLine), `margin-top:18px;font-size:14px;line-height:1.5;color:#C9C5D4;`)}
+        </td></tr>
+        <tr><td style="height:16px;line-height:16px;font-size:0;">&nbsp;</td></tr>
+
+        <!-- Bottleneck -->
+        <tr><td style="${CARD}border:2px solid #F6B27E;padding:26px;">
+          ${p(esc(bottleneckTag), "font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#B4611C;")}
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:6px;"><tr>
+            <td style="font-family:${FONT_STACK};font-size:24px;font-weight:700;line-height:1.2;color:${NAVY};">${esc(bottleneck.name)}</td>
+            <td align="right" valign="middle" style="white-space:nowrap;">${pill(statusCopy[bottleneckStatus].label, bottleneckSolid.bg, bottleneckSolid.fg)}</td>
+          </tr></table>
+          ${p(esc(bottleneck.hook), `margin-top:14px;font-size:18px;line-height:1.4;font-weight:700;color:${NAVY};`)}
+          ${p(esc(bottleneck.bottleneckBody), `margin-top:6px;font-size:15px;line-height:1.6;color:${BODY};`)}
+
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:18px;"><tr><td style="background-color:${NAVY};border-radius:16px;padding:18px;">
+            ${p(`${esc(resultsPage.leakLabel)} <span style="color:#8B8797;font-weight:500;text-transform:none;letter-spacing:0;">(${esc(resultsPage.leakExampleTag.toLowerCase())})</span>`, "font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#F28D3D;")}
+            ${p(esc(bottleneck.leak.formula), "margin-top:4px;font-size:13px;line-height:1.5;color:#A8A3B5;")}
+            <div style="margin-top:10px;">${chips}</div>
+            ${p(`= ${esc(formatMoney(bottleneck.leak.result.amount))} <span style="font-size:14px;font-weight:500;color:#C9C5D4;">${esc(bottleneck.leak.result.label)}</span>`, "margin-top:10px;font-size:32px;line-height:1.1;font-weight:700;color:#F28D3D;")}
+            ${bottleneck.leak.note ? p(esc(bottleneck.leak.note), "margin-top:8px;font-size:13px;line-height:1.5;color:#C9C5D4;") : ""}
+          </td></tr></table>
+
+          ${p(esc(resultsPage.stepsLabel), `margin-top:22px;font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:${NAVY};`)}
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:10px;">${steps}</table>
+
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:8px;"><tr><td style="background-color:#FFF6EE;border-left:4px solid ${ORANGE};border-radius:10px;padding:14px 16px;">
+            ${p(esc(result.insight.title), `font-size:15px;font-weight:700;color:${NAVY};`)}
+            ${p(esc(result.insight.body), `margin-top:4px;font-size:14px;line-height:1.6;color:${BODY};`)}
+          </td></tr></table>
+        </td></tr>
+        <tr><td style="height:16px;line-height:16px;font-size:0;">&nbsp;</td></tr>
+
+        <!-- All systems -->
+        <tr><td style="${CARD}padding:24px 26px 14px;">
+          ${p(esc(resultsPage.systemsHeading), `font-size:18px;font-weight:700;color:${NAVY};`)}
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:8px;">${systemRows}</table>
+        </td></tr>
+        <tr><td style="height:16px;line-height:16px;font-size:0;">&nbsp;</td></tr>
+
+        <!-- Personal card -->
+        <tr><td style="${CARD}padding:24px 26px;background-color:#FFFDFA;">
+          <div style="text-align:center;"><img src="${asset("/andres-headshot-email.png")}" alt="Andres Diaz" width="120" height="120" style="display:inline-block;width:120px;height:120px;border:0;"></div>
+          ${p(esc(personal.emailGreeting(lead.firstName)), `margin-top:6px;text-align:center;font-size:21px;line-height:1.3;font-weight:700;color:${NAVY};`)}
+          ${p(esc(personal.emailBody(bottleneck.name)), `margin:10px auto 0;max-width:460px;text-align:center;font-size:15px;line-height:1.65;color:${BODY};`)}
+          ${starterExtra ? `<div style="margin-top:14px;">${starterExtra}</div>` : ""}
+          <div style="margin-top:18px;text-align:center;">
+            <a href="${esc(opts.calendlyUrl)}" style="display:inline-block;background-color:${ORANGE};color:${NAVY};font-family:${FONT_STACK};font-size:17px;font-weight:700;text-decoration:none;padding:15px 34px;border-radius:999px;">${esc(personal.emailButton)}</a>
+            ${p(esc(personal.emailNote), "margin-top:12px;font-size:13px;line-height:1.5;color:#6E6880;")}
+          </div>
+          ${p(`${esc(personal.name)} <span style="font-weight:500;color:#6E6880;">${esc(personal.role)}</span>`, `margin-top:18px;text-align:center;font-size:14px;font-weight:700;color:${NAVY};`)}
+        </td></tr>
+
+        <tr><td style="padding:22px 10px 0;text-align:center;">
+          ${p(`<a href="${esc(site.url)}" style="color:#6E6880;text-decoration:none;">${esc(site.displayUrl)}</a>`, "font-size:12px;")}
+          ${p("You are receiving this email because you completed the 8-System Audit and asked for your results. If you would rather not hear from us, reply with the word unsubscribe and we will take you off the list.", "margin-top:8px;font-size:11px;line-height:1.6;color:#8E8A9A;")}
+        </td></tr>
+
       </table>
     </td></tr>
   </table>
