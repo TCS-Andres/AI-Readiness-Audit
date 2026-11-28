@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { ArrowLeft } from "lucide-react";
 import { QUESTION_COUNT, buildQuestions, nicheForIndustry } from "@/lib/quiz";
+import { withBase } from "@/lib/base-path";
 import { isValidAnswerSet } from "@/lib/scoring";
 import { loadSource, sanitizeSource, saveResultSession, saveSource } from "@/lib/session";
 import type { LeadFields, QuestionId, QuizAnswers, SubmitPayload, AnswerValue } from "@/lib/types";
@@ -83,7 +84,7 @@ export function AuditFunnel() {
     try {
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 10000);
-      await fetch("/api/submit", {
+      await fetch(withBase("/api/submit"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),

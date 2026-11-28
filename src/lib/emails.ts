@@ -1,6 +1,7 @@
 import { resultsPage, site, statusCopy, systemOrder, systems } from "./content";
 import { formatMoney, leakExampleText } from "./format";
 import { systemContent } from "./quiz";
+import { withBase } from "./base-path";
 import type { AuditResult, SubmitPayload } from "./types";
 
 /**
@@ -176,7 +177,7 @@ export function buildLeadEmail(
       <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background-color:#FFFFFF;border-radius:12px;overflow:hidden;">
         <tr>
           <td align="center" style="background-color:${NAVY};padding:28px 24px;">
-            <img src="${opts.baseUrl}/logo-email.png" alt="The Creative Strategist" width="190" style="display:block;width:190px;max-width:60%;height:auto;border:0;">
+            <img src="${opts.baseUrl}${withBase("/logo-email.png")}" alt="The Creative Strategist" width="190" style="display:block;width:190px;max-width:60%;height:auto;border:0;">
           </td>
         </tr>
         <tr>

@@ -1,5 +1,6 @@
 import Image from "next/image";
 import clsx from "clsx";
+import { withBase } from "@/lib/base-path";
 
 /**
  * Andres's headshot on the blue circle (same file as itsandresdiaz.com).
@@ -19,7 +20,7 @@ export function Headshot({
 }) {
   return (
     <Image
-      src="/andres-headshot-circle.png"
+      src={withBase("/andres-headshot-circle.png")}
       alt="Andres Diaz, founder of The Creative Strategist"
       width={size}
       height={size}
