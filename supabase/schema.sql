@@ -1,5 +1,7 @@
 -- 8-System Audit: lead storage (quiz version 2)
--- Run this in the Supabase SQL Editor (Database -> SQL Editor -> New query).
+-- Lives in the TCS-HQ Supabase project (ref hgtqzgwpepuczezmciel), applied Nov 28 2026.
+-- Run this in the Supabase SQL Editor (Database -> SQL Editor -> New query),
+-- or: supabase db query --linked --project-ref <ref> -f supabase/schema.sql
 --
 -- If an older version 1 table already exists (the 7-question AI Readiness quiz),
 -- keep it and rename it first, then run the rest of this file:
@@ -61,9 +63,23 @@ create table if not exists public.audit_leads (
   source text not null default 'direct' -- from ?src= param
 );
 
--- Lock the table down. With RLS on and no policies, only the service role
--- key (used by the server route) can read or write rows.
+-- Keep stray or abusive inserts small.
+alter table public.audit_leads
+  add constraint audit_leads_field_lengths check (
+    char_length(first_name) <= 200 and char_length(last_name) <= 200
+    and char_length(email) <= 200 and char_length(phone) <= 15
+    and char_length(business_name) <= 200 and char_length(source) <= 40
+    and pg_column_size(answers) <= 8192
+  );
+
+-- Lock the table down. The audit app uses the anon key and may only INSERT:
+-- it cannot read, change or delete leads, and it cannot touch any other table.
+-- Reading leads happens with the service role (HQ server, Supabase dashboard).
 alter table public.audit_leads enable row level security;
+revoke all on public.audit_leads from anon, authenticated;
+grant insert on public.audit_leads to anon;
+create policy "audit app inserts leads" on public.audit_leads
+  for insert to anon with check (true);
 
 create index if not exists audit_leads_created_at_idx on public.audit_leads (created_at desc);
 create index if not exists audit_leads_email_idx on public.audit_leads (email);
