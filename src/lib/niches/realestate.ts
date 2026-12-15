@@ -9,6 +9,7 @@ export const realestate: NicheCopy = {
     { label: "Appointments that do not turn into signed clients", system: "sales" },
     { label: "I am the rainmaker and the operator", system: "owner" },
     { label: "Transactions feel chaotic", system: "delivery" },
+    { label: "Paperwork, CRM updates and admin eat into my selling time", system: "delivery" },
     { label: "Past clients do not refer or come back", system: "retention" },
     { label: "Commission pressure and discounting", system: "offer" },
   ],

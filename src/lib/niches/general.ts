@@ -9,6 +9,7 @@ export const general: NicheCopy = {
     { label: "Too many quotes that never close", system: "sales" },
     { label: "The day-to-day work buries me", system: "owner" },
     { label: "Operations feel messy and inconsistent", system: "delivery" },
+    { label: "Admin and paperwork take over the week, and nothing is organized", system: "delivery" },
     { label: "Customers do not come back or refer", system: "retention" },
     { label: "Pricing and profit margins", system: "offer" },
   ],

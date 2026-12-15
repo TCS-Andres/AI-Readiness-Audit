@@ -9,6 +9,7 @@ export const retail: NicheCopy = {
     { label: "Carts and quotes that never turn into orders", system: "sales" },
     { label: "I am doing everything myself", system: "owner" },
     { label: "Fulfillment, inventory and returns are messy", system: "delivery" },
+    { label: "Emails, bookkeeping and admin take over my day", system: "delivery" },
     { label: "Customers buy once and never come back", system: "retention" },
     { label: "Discounts and thin margins", system: "offer" },
   ],

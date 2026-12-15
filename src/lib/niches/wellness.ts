@@ -9,6 +9,7 @@ export const wellness: NicheCopy = {
     { label: "Consultations that do not book a plan", system: "sales" },
     { label: "I am stretched between clients and running the business", system: "owner" },
     { label: "Scheduling, no-shows and front desk chaos", system: "delivery" },
+    { label: "Notes, billing and admin take hours away from clients", system: "delivery" },
     { label: "Clients do not rebook or come back", system: "retention" },
     { label: "Pricing, packages and discounts", system: "offer" },
   ],

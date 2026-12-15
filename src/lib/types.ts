@@ -124,7 +124,11 @@ export interface NicheSystemCopy {
 
 export interface NicheCopy {
   key: NicheKey;
-  /** Seven "biggest problem" answers in the niche's words, each pointing at a system. */
+  /**
+   * Eight "biggest problem" answers in the niche's words, each pointing at a system.
+   * Seven systems get one answer each; Delivery & Operations gets two: one for the
+   * work itself and one for admin overload (the map prices repetitive admin there).
+   */
   priorityOptions: { label: string; system: SystemKey }[];
   /** Monthly volume question: calls, inquiries, orders or leads, in the niche's words. Low to high. */
   volume: { prompt: string; options: [string, string, string, string]; midpoints: [number, number, number, number] };
@@ -181,7 +185,7 @@ export interface Qualification {
   /** 0 to 12 */
   score: number;
   parts: { fit: number; authority: number; need: number; urgency: number; size: number };
-  /** How many problems they picked. A scope signal, not part of the score. */
+  /** How many problems they picked (not counting "not sure"). A scope signal, not part of the score. */
   painCount: number;
   /** 0 to 3 from the volume answer, null when "Not sure". */
   volumeBand: number | null;

@@ -68,11 +68,16 @@ for (const niche of NICHE_KEYS) {
   const qs = buildQuestions(niche);
   check(`${niche}: ${QUESTION_COUNT} questions`, qs.length, QUESTION_COUNT);
   check(`${niche}: industry option maps here`, nicheForIndustry(industryFor(niche)), niche);
-  check(`${niche}: 7 priority answers plus not sure`, qs.find((q) => q.id === "priority")!.options.length, 8);
+  check(`${niche}: 8 priority answers plus not sure`, qs.find((q) => q.id === "priority")!.options.length, 9);
   check(
     `${niche}: priority answers cover 7 different systems`,
     new Set(copy.priorityOptions.map((o) => o.system)).size,
     7
+  );
+  check(
+    `${niche}: admin overload has its own answer, pointing at Delivery`,
+    copy.priorityOptions.filter((o) => o.system === "delivery" && /admin/i.test(o.label)).length,
+    1
   );
   check(
     `${niche}: every question has unique answer labels`,
@@ -148,6 +153,10 @@ const multiMatch = computeResult(answersFor("trades", { leads: 0 }, { priority: 
 check("bottleneck on their list gives a match", multiMatch.insight.kind, "match");
 check("picked systems come back in map order", multiMatch.statedPriorities, ["marketing", "leads", "sales"]);
 check("pain count counts every pick", multiMatch.qualification.painCount, 3);
+const workAndAdmin = computeResult(answersFor("construction", { delivery: 0 }, { priority: "delivery" }));
+check("work and admin answers share one system", workAndAdmin.statedPriorities, ["delivery"]);
+check("work and admin count as two problems", workAndAdmin.qualification.painCount, 2);
+check("admin pick matches a Delivery bottleneck", workAndAdmin.insight.kind, "match");
 const multiMiss = computeResult(answersFor("trades", { leads: 0 }, { priority: ["marketing", "sales"] }));
 check("bottleneck missing from their list gives a mismatch", multiMiss.insight.kind, "mismatch");
 check("multi mismatch talks about the rest", multiMiss.insight.body.includes("the rest usually gets easier"), true);

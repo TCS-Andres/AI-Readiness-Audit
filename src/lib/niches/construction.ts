@@ -12,6 +12,7 @@ export const construction: NicheCopy = {
     { label: "Bids that never turn into signed contracts", system: "sales" },
     { label: "Every project still runs through me", system: "owner" },
     { label: "Projects run late or over budget", system: "delivery" },
+    { label: "Office admin and paperwork pile up: permits, pay apps, invoices", system: "delivery" },
     { label: "Past clients and GCs do not send repeat work", system: "retention" },
     { label: "Change orders and thin margins", system: "offer" },
   ],

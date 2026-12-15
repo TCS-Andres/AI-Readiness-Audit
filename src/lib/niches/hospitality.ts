@@ -9,6 +9,7 @@ export const hospitality: NicheCopy = {
     { label: "Catering and event inquiries that never book", system: "sales" },
     { label: "I am on the floor every shift", system: "owner" },
     { label: "Inconsistent service and kitchen operations", system: "delivery" },
+    { label: "Back office admin piles up: schedules, invoices and payroll", system: "delivery" },
     { label: "Guests do not come back often enough", system: "retention" },
     { label: "Menu prices, food costs and margins", system: "offer" },
   ],

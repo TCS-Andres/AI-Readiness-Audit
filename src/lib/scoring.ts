@@ -99,6 +99,11 @@ export function statedSystems(niche: NicheKey, labels: string[]): SystemKey[] {
   return systemOrder.filter((key) => picked.has(key));
 }
 
+/** Problems picked, not systems: two answers can point at the same system (work and admin both go to Delivery). */
+export function countProblems(niche: NicheKey, labels: string[]): number {
+  return labels.filter((label) => getOption(niche, "priority", label)?.system).length;
+}
+
 /** 0 or 1 leaks, 2 is held up by hand, 3 runs on its own. */
 export function statusForPoints(points: number): SystemStatus {
   if (points >= 3) return "running";
@@ -199,6 +204,6 @@ export function computeResult(answers: QuizAnswers): AuditResult {
     insight: buildInsight(statedPriorities, bottleneck),
     route: routeForRevenue(niche, answers.revenue),
     industryLine: industryLines[answers.industry] ?? industryLines["Something else"],
-    qualification: qualify(niche, answers, statuses, statedPriorities.length),
+    qualification: qualify(niche, answers, statuses, countProblems(niche, answers.priority)),
   };
 }

@@ -9,6 +9,7 @@ export const professional: NicheCopy = {
     { label: "Consultations that do not turn into engagements", system: "sales" },
     { label: "Too much of the work runs through me", system: "owner" },
     { label: "Client work feels inconsistent or behind", system: "delivery" },
+    { label: "Admin, billing and document chasing eat into billable time", system: "delivery" },
     { label: "Clients leave or do not refer", system: "retention" },
     { label: "Fees, write-offs and scope creep", system: "offer" },
   ],

@@ -9,6 +9,7 @@ export const trades: NicheCopy = {
     { label: "Estimates that never turn into jobs", system: "sales" },
     { label: "I am still running every job myself", system: "owner" },
     { label: "Scheduling and crews feel chaotic", system: "delivery" },
+    { label: "Invoicing, paperwork and office admin pile up after hours", system: "delivery" },
     { label: "Customers do not call us for the next job", system: "retention" },
     { label: "Jobs that end up with thin margins", system: "offer" },
   ],

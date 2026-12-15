@@ -97,7 +97,7 @@ export function buildInternalEmail(
               ${row("Rough monthly value", q.estMonthlyValue === null ? "Unknown" : `About ${formatMoney(q.estMonthlyValue)} (volume × average value, from range midpoints)`)}
               ${row("Score", `${result.displayScore}/100 (${result.totalScore}/24 points), ${result.tier.label}`)}
               ${row("Bottleneck", bottleneckName)}
-              ${row("Problems they picked", `${answers.priority.join(", ")} (${result.qualification.painCount} ${result.qualification.painCount === 1 ? "system" : "systems"})`)}
+              ${row("Problems they picked", `${answers.priority.join(", ")} (${result.qualification.painCount} ${result.qualification.painCount === 1 ? "problem" : "problems"})`)}
               ${row("Priority vs. answers", result.insight.kind)}
               ${systemOrder
                 .map((key) =>
