@@ -219,26 +219,27 @@ export const construction: NicheCopy = {
         "Documented checklists, and clients get progress updates automatically.",
       ],
       hook: "When the process lives in people's heads, schedules slip and punch lists drag on.",
-      bottleneckBody: "Clients chase you for updates, subs wait on answers, and rework eats the margin.",
+      bottleneckBody:
+        "Clients chase you for updates, permits and pay apps pile up in the office, and rework eats the margin.",
       leak: {
-        formula: "Hours on status calls and rework × hourly cost + schedule overruns",
+        formula: "Hours on status calls, paperwork and rework × hourly cost + schedule overruns",
         terms: [
-          { value: "20", label: "hours a week" },
+          { value: "24", label: "hours on calls, paperwork and rework" },
           { op: "×", value: "$45", label: "per hour" },
           { op: "×", value: "4.3", label: "weeks" },
           { op: "+", value: "$2,500", label: "in overruns" },
         ],
-        result: { amount: 6370, label: "a month" },
+        result: { amount: 7144, label: "a month" },
       },
       aiEmployees: [
-        { title: "Daily logs", detail: "Site photos and notes turned into reports" },
-        { title: "Client updates", detail: "Owners see weekly progress without asking" },
+        { title: "Daily logs", detail: "Site notes turned into reports clients see every week" },
+        { title: "Paperwork assistant", detail: "Pay apps, invoices and lien waivers drafted and tracked" },
         { title: "Sub coordination", detail: "Reminders and schedule changes sent automatically" },
       ],
       firstSteps: [
         "Write a checklist for your most common project type.",
         "Send every client a weekly progress update.",
-        "Track rework on your next project and find the step that caused it.",
+        "Time the office paperwork for one week: permits, pay apps, invoices, lien waivers.",
       ],
     },
     retention: {

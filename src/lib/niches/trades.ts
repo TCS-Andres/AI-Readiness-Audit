@@ -219,26 +219,26 @@ export const trades: NicheCopy = {
       ],
       hook: "When the process lives in your crews' heads, quality depends on who shows up.",
       bottleneckBody:
-        "The office loses hours to when-are-you-coming calls, and callbacks eat your margin.",
+        "The office loses hours to when-are-you-coming calls, invoices wait until after hours, and callbacks eat your margin.",
       leak: {
-        formula: "Office hours on scheduling calls × hourly cost + callback costs",
+        formula: "Office hours on scheduling calls and paperwork × hourly cost + callback costs",
         terms: [
-          { value: "20", label: "office hours a week" },
+          { value: "24", label: "office hours on calls and paperwork" },
           { op: "×", value: "$25", label: "per hour" },
           { op: "×", value: "4.3", label: "weeks" },
           { op: "+", value: "$1,500", label: "in callbacks" },
         ],
-        result: { amount: 3650, label: "a month" },
+        result: { amount: 4080, label: "a month" },
       },
       aiEmployees: [
-        { title: "Appointment reminders", detail: "Confirms every visit the day before" },
-        { title: "On-my-way texts", detail: "Customers know when the crew arrives" },
+        { title: "Customer texts", detail: "Day-before reminders and on-my-way alerts" },
+        { title: "Invoicing assistant", detail: "Invoices sent from the job notes when the job is done" },
         { title: "Crew assistant", detail: "Answers how-do-we-do-this from your checklists" },
       ],
       firstSteps: [
         "Write a checklist for your most common job.",
         "Text every customer the day before and when the crew is on the way.",
-        "Track callbacks for a month and find the step that caused them.",
+        "Send every invoice the same day the job is finished.",
       ],
     },
     retention: {

@@ -214,24 +214,27 @@ export const retail: NicheCopy = {
         "Documented, with stock alerts, and customers are updated automatically.",
       ],
       hook: "When fulfillment runs on memory, mistakes ship with the orders.",
-      bottleneckBody: "Wrong items, stockouts and slow replies turn into returns and bad reviews.",
+      bottleneckBody:
+        "Wrong items and stockouts turn into returns and bad reviews, and emails and bookkeeping eat the rest of your day.",
       leak: {
-        formula: "Order mistakes and returns × cost each",
+        formula: "Order mistakes and returns × cost each + admin hours × hourly cost",
         terms: [
           { value: "40", label: "mistakes and returns" },
           { op: "×", value: "$35", label: "cost each" },
+          { op: "+", value: "43", label: "hours on emails and books a month" },
+          { op: "×", value: "$25", label: "per hour" },
         ],
-        result: { amount: 1400, label: "a month" },
+        result: { amount: 2475, label: "a month" },
       },
       aiEmployees: [
-        { title: "Order updates", detail: "Customers know where their order is" },
+        { title: "Inbox assistant", detail: "Answers order and return questions by your rules" },
         { title: "Stock alerts", detail: "Warns you before a best seller runs out" },
-        { title: "Returns assistant", detail: "Handles return requests by your rules" },
+        { title: "Bookkeeping helper", detail: "Sales, fees and receipts sorted for your books" },
       ],
       firstSteps: [
         "Write a packing checklist for your top products.",
         "Set low-stock alerts on your best sellers.",
-        "Track every mistake for a month and find the step that caused it.",
+        "Write saved replies for your ten most common customer emails.",
       ],
     },
     retention: {

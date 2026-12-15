@@ -216,24 +216,26 @@ export const hospitality: NicheCopy = {
         "Documented, with checklists, prep lists and training for every role.",
       ],
       hook: "When standards live in people's heads, every shift is a different restaurant.",
-      bottleneckBody: "Turnover resets your training, and waste and comps eat the margin.",
+      bottleneckBody:
+        "Turnover resets your training, schedules and invoices eat your nights, and waste and comps cut into the margin.",
       leak: {
-        formula: "Weekly waste and comps × weeks",
+        formula: "Monthly waste and comps + back office hours × hourly cost",
         terms: [
-          { value: "$600", label: "waste and comps a week" },
-          { op: "×", value: "4.3", label: "weeks" },
+          { value: "$2,580", label: "waste and comps a month" },
+          { op: "+", value: "43", label: "back office hours a month" },
+          { op: "×", value: "$25", label: "per hour" },
         ],
-        result: { amount: 2580, label: "a month" },
+        result: { amount: 3655, label: "a month" },
       },
       aiEmployees: [
         { title: "Training assistant", detail: "New hires ask how things are done and get your answer" },
-        { title: "Prep lists", detail: "Built from your sales forecast" },
-        { title: "Shift checklists", detail: "Opening and closing checks that log themselves" },
+        { title: "Shift and prep lists", detail: "Built from your forecast, logged as they get done" },
+        { title: "Back office assistant", detail: "Vendor invoices logged and staff schedules drafted" },
       ],
       firstSteps: [
         "Write an opening and closing checklist for every station.",
         "Track waste and comps for two weeks.",
-        "Record one short training video per station.",
+        "Time your back office work for one week: schedules, invoices, payroll.",
       ],
     },
     retention: {
